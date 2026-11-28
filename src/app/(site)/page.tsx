@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-import { Hero } from "@/components/site/hero";
+import { HeroLive } from "@/components/site/hero-live";
 import { LayerText } from "@/components/ui/layer-text";
 import { BlockThumb } from "@/components/site/block-frame";
-import { HomeDrift } from "@/components/site/home-drift";
 import { PruneShowcase } from "@/components/site/prune-showcase";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
@@ -34,7 +33,7 @@ export default function Home() {
   return (
     <>
       <main>
-        <Hero />
+        <HeroLive />
 
         {/* The name, set in Layer Text: every letter is a layer you can select */}
         <section aria-label="act.design" className="relative overflow-hidden border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] py-16 sm:py-24">
@@ -105,23 +104,6 @@ export default function Home() {
             </div>
             <PruneShowcase />
           </div>
-        </section>
-
-        {/* An endless canvas of images drifting one way: Drift Canvas */}
-        <section aria-labelledby="drift-title" className="py-20 sm:py-28">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <h2 id="drift-title" className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-              A canvas that <Highlight>never ends</Highlight>
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
-              Every component on one canvas, drifting one way forever like a marquee in two directions. Grab it and move it anywhere, or open any card. It is{" "}
-              <Link href="/components/drift-canvas" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">
-                Drift Canvas
-              </Link>
-              .
-            </p>
-          </div>
-          <HomeDrift />
         </section>
 
         {/*
