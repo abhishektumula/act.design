@@ -1,53 +1,38 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-import { HeroLive } from "@/components/site/hero-live";
-import { LayerText } from "@/components/ui/layer-text";
+import { ImpactHero } from "@/components/site/impact-hero";
 import { BlockThumb } from "@/components/site/block-frame";
-import { PruneShowcase } from "@/components/site/prune-showcase";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
 import { PreviewTile } from "@/components/site/preview-tile";
 import { CopyButton } from "@/components/site/kit/copy-button";
 import { InstallTerminal, INSTALL } from "@/components/site/install-terminal";
 import { Chip, Highlight, SectionTitle } from "@/components/site/fx";
-import { btnInk, btnPrimary, btnSecondary } from "@/components/site/styles";
+import { btnInk, btnSecondary } from "@/components/site/styles";
+import "@/components/site/impact-hero.css";
 import { blocks, getItem, registry } from "@/registry/meta";
 import { ExternalLink } from "lucide-react";
 
 const linkArrow = `${btnSecondary} group h-10 rounded-lg px-4 text-sm`;
 
-/** Bento placement for the component index: the most hands-on pieces first. Three columns, no holes. */
+/** Four pieces only, the ones nobody else has: two wide and two narrow, the last row fading out under the way to the rest. */
 const layout: [string, string][] = [
-  ["layer-text", "lg:col-span-2 h-[460px]"],
-  ["prune-reveal-animation", "lg:row-span-2 h-[660px] lg:h-auto"],
-  ["compare-slider", "lg:col-span-2 h-[560px]"],
-  ["dial", "lg:col-span-2 h-[540px]"],
-  ["fader", "h-[540px]"],
-  ["trash-bin", "lg:col-span-2 h-[500px]"],
-  ["card-stack", "h-[500px]"],
-  ["timeline", "lg:col-span-3 h-[500px]"],
+  ["dial-gallery", "lg:col-span-2 h-[540px]"],
+  ["prune-reveal-animation", "h-[540px]"],
+  ["layer-text", "h-[460px]"],
+  ["timeline", "lg:col-span-2 h-[460px]"],
 ];
 
 export default function Home() {
   return (
     <>
       <main>
-        <HeroLive />
+        <ImpactHero />
 
-        {/* The name, set in Layer Text: every letter is a layer you can select */}
-        <section aria-label="act.design" className="relative overflow-hidden border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] py-16 sm:py-24">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center px-6">
-            <LayerText text="act.design" size="clamp(4rem, 16vw, 15rem)" weight={800} tracking={-0.05} handle={10} className="text-neutral-950 dark:text-neutral-50" />
-            <p className="mt-12 text-sm text-neutral-500">
-              Point at a letter. This is <Link href="/components/layer-text" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">Layer Text</Link>, one of the components.
-            </p>
-          </div>
-        </section>
-
-        {/* Components */}
-        <section className="relative">
-          <div className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+        {/* Components, rising straight out of the planet's fade */}
+        <section className="relative -mt-16 sm:-mt-28">
+          <div className="relative mx-auto max-w-[1400px] px-6 pb-20 sm:pb-28">
             <SectionTitle
               chip={
                 <Chip label="Components" count={`${registry.length} live`} />
@@ -65,44 +50,18 @@ export default function Home() {
                 </Link>
               }
             />
-            <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {layout.map(([slug, className]) => (
-                <PreviewTile key={slug} slug={slug} className={className} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* AI: an image that arrives by being pruned into view */}
-        <section className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
-          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-            <div>
-              <Chip label="AI" count="Prune Reveal Animation" />
-              <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-                Images that arrive <Highlight>by fire</Highlight>
-              </h2>
-              <p className="mt-4 max-w-xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
-                While the model works, the frame pulses with your prompt. When the image is ready the surface is touched at one spot and burns away from
-                there, along a path that is never the same twice, embers and ash rising off its glowing edge.
-              </p>
-              <ul className="mt-8 grid max-w-lg gap-3 text-[15px] text-neutral-700 dark:text-neutral-300 sm:grid-cols-2">
-                {["A pulse while it generates", "A burn that finds its own path", "Embers, ash and heat at the edge", "Regenerate over the old image"].map((f) => (
-                  <li key={f} className="flex items-center gap-2.5">
-                    <span className="size-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-500" />
-                    {f}
-                  </li>
+            <div className="relative mt-14">
+              <div className="grid gap-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-20rem),transparent_calc(100%-2rem))] md:grid-cols-2 lg:grid-cols-3">
+                {layout.map(([slug, className]) => (
+                  <PreviewTile key={slug} slug={slug} className={`tile-raised ${className}`} />
                 ))}
-              </ul>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/components/prune-reveal-animation" className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}>
-                  Open Prune Reveal <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-                <Link href="/components#ai" className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}>
-                  More AI components
+              </div>
+              <div className="absolute inset-x-0 bottom-10 flex justify-center">
+                <Link href="/components" className="btn-glass group">
+                  View all {registry.length} components <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>
             </div>
-            <PruneShowcase />
           </div>
         </section>
 
@@ -192,7 +151,7 @@ export default function Home() {
                     href={`/blocks/${b.slug}`}
                     aria-label={`Open ${b.name}`}
                     data-glow
-                    className="group block rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15"
+                    className="tile-raised group block rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15"
                   >
                     <BlockThumb
                       slug={b.slug}
@@ -205,7 +164,7 @@ export default function Home() {
             <div className="absolute inset-x-0 bottom-16 flex justify-center">
               <Link
                 href="/blocks"
-                className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
+                className="btn-glass group"
               >
                 Show all {blocks.length} blocks{" "}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -230,14 +189,14 @@ export default function Home() {
                 <div className="mt-9 flex flex-wrap items-center gap-3">
                   <Link
                     href="/components"
-                    className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}
+                    className="btn-orb group"
                   >
                     Open the library{" "}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                   <Link
                     href="/setup"
-                    className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}
+                    className="btn-glass"
                   >
                     Read the setup guide
                   </Link>
