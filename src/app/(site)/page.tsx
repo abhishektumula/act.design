@@ -1,254 +1,294 @@
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-import { LandingHero } from "@/components/site/landing/hero";
-import { BlocksDrawing, Specimen } from "@/components/site/landing/specimens";
+import { Hero } from "@/components/site/hero";
+import { LayerText } from "@/components/ui/layer-text";
 import { BlockThumb } from "@/components/site/block-frame";
+import { HomeDrift } from "@/components/site/home-drift";
+import { PruneShowcase } from "@/components/site/prune-showcase";
+// Parked with the Principles section below:
+// import { Features } from "@/components/site/features";
 import { PreviewTile } from "@/components/site/preview-tile";
 import { CopyButton } from "@/components/site/kit/copy-button";
-import { INSTALL } from "@/components/site/install-terminal";
-import { btnPrimary, btnSecondary } from "@/components/site/styles";
-import { blocks, categories, registry } from "@/registry/meta";
-import "@/components/site/landing/landing.css";
+import { InstallTerminal, INSTALL } from "@/components/site/install-terminal";
+import { Chip, Highlight, SectionTitle } from "@/components/site/fx";
+import { btnInk, btnPrimary, btnSecondary } from "@/components/site/styles";
+import { blocks, getItem, registry } from "@/registry/meta";
+import { ExternalLink } from "lucide-react";
 
-const eyebrow = "text-[13px] font-medium text-blue-600 dark:text-blue-500";
-const h2 = "mt-3 text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-5xl";
-const lede = "mt-4 max-w-xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400";
-const more = `${btnSecondary} group h-10 rounded-full px-4 text-sm`;
-const card = "rounded-2xl bg-white dark:bg-neutral-950 ring-1 ring-neutral-950/[0.08] dark:ring-neutral-50/[0.08]";
+const linkArrow = `${btnSecondary} group h-10 rounded-lg px-4 text-sm`;
 
-/** The drawing each category is shown with. */
-const categoryArt: Record<string, string> = {
-  Controls: "dial",
-  Actions: "hold-to-confirm",
-  Text: "layer-text",
-  Motion: "card-stack",
-  AI: "orb",
-};
-
-const categoryLine: Record<string, string> = {
-  Controls: "Knobs, sliders and fields with weight and travel.",
-  Actions: "Buttons and gestures that ask for intent.",
-  Text: "Type that is set, selected and read in front of you.",
-  Motion: "Decks, canvases and timelines that move on their own.",
-  AI: "Orbs, composers and images that arrive by fire.",
-};
-
-/** The bento of live components: three columns, no holes. */
-const featured: [string, string][] = [
-  ["compare-slider", "lg:col-span-2 h-[480px]"],
-  ["prune-reveal-animation", "lg:row-span-2 h-[560px] lg:h-auto"],
-  ["dial", "h-[440px]"],
-  ["card-stack", "h-[440px]"],
-];
-
-const steps = [
-  {
-    n: "01",
-    title: "Pick a component",
-    body: "Open any page, play with the live preview and tune its props until it feels right.",
-  },
-  {
-    n: "02",
-    title: "Install what it needs",
-    body: "Each one runs on Motion and a few small helpers you probably already have.",
-    code: INSTALL,
-  },
-  {
-    n: "03",
-    title: "Paste it and make it yours",
-    body: "Drop the source into components/ui. It is your code now, so change anything.",
-    code: 'import { Dial } from "@/components/ui/dial"',
-  },
-];
-
-const faqs = [
-  ["What do I need to use it?", "React, Tailwind CSS v4 and Motion. Every component is a single TypeScript file you copy into your project, so there is no package to install or keep updated."],
-  ["Does it work with Next.js?", "Yes. The components are client components that work in the App Router, the Pages Router, Vite or any React 19 setup."],
-  ["Are the components accessible?", "Every control has proper roles and labels and works from the keyboard: arrow keys step, Shift moves faster, Home and End jump. All the motion respects reduced-motion settings."],
-  ["Can I change how they look?", "Yes. Colours, sizes and timing are props or Tailwind classes, and since the source is yours you can rewrite any part of it."],
-  ["Do they support dark mode?", "Yes. Every component and block is designed for both light and dark themes."],
+/** Bento placement for the component index: the most hands-on pieces first. Three columns, no holes. */
+const layout: [string, string][] = [
+  ["layer-text", "lg:col-span-2 h-[460px]"],
+  ["prune-reveal-animation", "lg:row-span-2 h-[660px] lg:h-auto"],
+  ["compare-slider", "lg:col-span-2 h-[560px]"],
+  ["dial", "lg:col-span-2 h-[540px]"],
+  ["fader", "h-[540px]"],
+  ["trash-bin", "lg:col-span-2 h-[500px]"],
+  ["card-stack", "h-[500px]"],
+  ["timeline", "lg:col-span-3 h-[500px]"],
 ];
 
 export default function Home() {
   return (
-    <div className="ld">
+    <>
       <main>
-        <LandingHero />
+        <Hero />
 
-        {/* Categories: one drawn card per kind of component */}
-        <section className="mx-auto max-w-[1400px] px-6 py-24 sm:py-32">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className={eyebrow}>The library</p>
-              <h2 className={h2}>Everything you need to make it move</h2>
-              <p className={lede}>Five families of components, plus whole blocks built from them. Each one is drawn here doing the thing it does best.</p>
-            </div>
-            <Link href="/components" className={more}>
-              All {registry.length} components <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((cat) => {
-              const items = registry.filter((r) => r.category === cat);
-              return (
-                <Link key={cat} href={`/components#${cat.toLowerCase()}`} className={`${card} group overflow-hidden transition-shadow hover:ring-neutral-950/20 dark:hover:ring-neutral-50/20`}>
-                  <Specimen slug={categoryArt[cat]} className="h-52" />
-                  <div className="border-t border-neutral-950/[0.06] dark:border-neutral-50/[0.06] p-5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold tracking-[-0.015em] text-neutral-950 dark:text-neutral-50">{cat}</h3>
-                      <span className="text-sm text-neutral-500">{items.length}</span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-6 text-neutral-600 dark:text-neutral-400">{categoryLine[cat]}</p>
-                    <p className="mt-4 truncate text-[13px] text-neutral-500">{items.map((i) => i.name).join(" · ")}</p>
-                  </div>
-                </Link>
-              );
-            })}
-            <Link href="/blocks" className={`${card} group overflow-hidden transition-shadow hover:ring-neutral-950/20 dark:hover:ring-neutral-50/20`}>
-              <div className="ld-spec h-52">
-                <BlocksDrawing />
-              </div>
-              <div className="border-t border-neutral-950/[0.06] dark:border-neutral-50/[0.06] p-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold tracking-[-0.015em] text-neutral-950 dark:text-neutral-50">Blocks</h3>
-                  <span className="text-sm text-neutral-500">{blocks.length}</span>
-                </div>
-                <p className="mt-1.5 text-sm leading-6 text-neutral-600 dark:text-neutral-400">Heroes, bentos, pricing and more, assembled from the parts.</p>
-                <p className="mt-4 truncate text-[13px] text-neutral-500">{blocks.map((b) => b.name).join(" · ")}</p>
-              </div>
-            </Link>
+        {/* The name, set in Layer Text: every letter is a layer you can select */}
+        <section aria-label="act.design" className="relative overflow-hidden border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] py-16 sm:py-24">
+          <div className="mx-auto flex max-w-[1400px] flex-col items-center px-6">
+            <LayerText text="act.design" size="clamp(4rem, 16vw, 15rem)" weight={800} tracking={-0.05} handle={10} className="text-neutral-950 dark:text-neutral-50" />
+            <p className="mt-12 text-sm text-neutral-500">
+              Point at a letter. This is <Link href="/components/layer-text" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">Layer Text</Link>, one of the components.
+            </p>
           </div>
         </section>
 
-        {/* Featured: the real thing, live */}
-        <section className="border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] bg-neutral-50/70 dark:bg-neutral-950/70">
-          <div className="mx-auto max-w-[1400px] px-6 py-24 sm:py-32">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className={eyebrow}>Live</p>
-              <h2 className={h2}>Don&apos;t take our word for it. Touch them.</h2>
-              <p className={`${lede} mx-auto`}>These aren&apos;t videos. Drag the divider, turn the dial, fling the cards.</p>
-            </div>
-            <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {featured.map(([slug, className]) => (
+        {/* Components */}
+        <section className="relative">
+          <div className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+            <SectionTitle
+              chip={
+                <Chip label="Components" count={`${registry.length} live`} />
+              }
+              title={
+                <>
+                  Fewer parts, <Highlight>each one finished</Highlight>
+                </>
+              }
+              body="No forty flavours of button. Each piece was rebuilt until it felt right under a thumb, a trackpad and a keyboard. Every tile below is live."
+              action={
+                <Link href="/components" className={linkArrow}>
+                  All {registry.length} components{" "}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              }
+            />
+            <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {layout.map(([slug, className]) => (
                 <PreviewTile key={slug} slug={slug} className={className} />
               ))}
             </div>
           </div>
         </section>
 
-        {/* Blocks */}
-        <section className="mx-auto max-w-[1400px] px-6 py-24 sm:py-32">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+        {/* AI: an image that arrives by being pruned into view */}
+        <section className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
             <div>
-              <p className={eyebrow}>Blocks</p>
-              <h2 className={h2}>Whole sections, ready to ship</h2>
-              <p className={lede}>Heroes, bentos, pricing and status pages built from the same parts. Responsive, themed and ready to paste.</p>
-            </div>
-            <Link href="/blocks" className={more}>
-              All {blocks.length} blocks <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {blocks.slice(0, 6).map((b) => (
-              <Link key={b.slug} href={`/blocks/${b.slug}`} className="group">
-                <div className="rounded-2xl bg-neutral-100/70 dark:bg-neutral-900/70 p-1.5 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-shadow group-hover:ring-neutral-950/20 dark:group-hover:ring-neutral-50/20">
-                  <BlockThumb slug={b.slug} className="aspect-[16/10] rounded-xl ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]" />
-                </div>
-                <div className="mt-4 flex items-center justify-between px-1">
-                  <span className="font-medium text-neutral-950 dark:text-neutral-50">{b.name}</span>
-                  <span className="text-sm text-neutral-500">{b.category}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Getting started */}
-        <section className="mx-auto max-w-[1400px] px-6 pb-24 sm:pb-32">
-          <div className="max-w-2xl">
-            <p className={eyebrow}>Get started</p>
-            <h2 className={h2}>From browsing to shipped in a minute</h2>
-          </div>
-          <ol className="mt-14 grid gap-4 lg:grid-cols-3">
-            {steps.map((s) => (
-              <li key={s.n} className={`${card} flex flex-col p-6`}>
-                <span className="font-mono text-sm text-blue-600 dark:text-blue-500">{s.n}</span>
-                <h3 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-neutral-950 dark:text-neutral-50">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-7 text-neutral-600 dark:text-neutral-400">{s.body}</p>
-                {s.code && (
-                  <div className="mt-auto pt-6"><div className="flex items-center gap-2 rounded-lg bg-neutral-100 dark:bg-neutral-900 py-1.5 pr-1.5 pl-3 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]">
-                    <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-neutral-700 dark:text-neutral-300">{s.code}</code>
-                    <CopyButton value={s.code} size="sm" />
-                  </div>
-                  </div>
-                )}
-                {!s.code && (
-                  <Link href="/components" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-950 dark:text-neutral-50">
-                    Open the library <ArrowRight className="size-4" />
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* FAQ */}
-        <section className="border-t border-neutral-950/[0.06] dark:border-neutral-50/[0.06]">
-          <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 sm:py-32 lg:grid-cols-[1fr_1.4fr]">
-            <div>
-              <p className={eyebrow}>FAQ</p>
-              <h2 className={h2}>Questions, answered</h2>
-              <p className={lede}>
-                Anything else is covered in the{" "}
-                <Link href="/setup" className="text-neutral-950 dark:text-neutral-50 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4">
-                  setup guide
-                </Link>
-                .
+              <Chip label="AI" count="Prune Reveal Animation" />
+              <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
+                Images that arrive <Highlight>by fire</Highlight>
+              </h2>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
+                While the model works, the frame pulses with your prompt. When the image is ready the surface is touched at one spot and burns away from
+                there, along a path that is never the same twice, embers and ash rising off its glowing edge.
               </p>
+              <ul className="mt-8 grid max-w-lg gap-3 text-[15px] text-neutral-700 dark:text-neutral-300 sm:grid-cols-2">
+                {["A pulse while it generates", "A burn that finds its own path", "Embers, ash and heat at the edge", "Regenerate over the old image"].map((f) => (
+                  <li key={f} className="flex items-center gap-2.5">
+                    <span className="size-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-500" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/components/prune-reveal-animation" className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}>
+                  Open Prune Reveal <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <Link href="/components#ai" className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}>
+                  More AI components
+                </Link>
+              </div>
             </div>
-            <div className="divide-y divide-neutral-950/[0.08] dark:divide-neutral-50/[0.08] border-y border-neutral-950/[0.08] dark:border-neutral-50/[0.08]">
-              {faqs.map(([q, a]) => (
-                <details key={q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-medium text-neutral-950 dark:text-neutral-50 [&::-webkit-details-marker]:hidden">
-                    {q}
-                    <Plus className="size-4 shrink-0 text-neutral-500 transition-transform duration-300 group-open:rotate-45" />
-                  </summary>
-                  <p className="mt-3 max-w-2xl text-[15px] leading-7 text-neutral-600 dark:text-neutral-400">{a}</p>
-                </details>
+            <PruneShowcase />
+          </div>
+        </section>
+
+        {/* An endless canvas of images drifting one way: Drift Canvas */}
+        <section aria-labelledby="drift-title" className="py-20 sm:py-28">
+          <div className="mx-auto max-w-[1400px] px-6">
+            <h2 id="drift-title" className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
+              A canvas that <Highlight>never ends</Highlight>
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
+              Every component on one canvas, drifting one way forever like a marquee in two directions. Grab it and move it anywhere, or open any card. It is{" "}
+              <Link href="/components/drift-canvas" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">
+                Drift Canvas
+              </Link>
+              .
+            </p>
+          </div>
+          <HomeDrift />
+        </section>
+
+        {/*
+          Principles ("Five rules"): parked for now. The component (features.tsx, principles.css)
+          stays in the project; uncomment this section and the Features import to bring it back.
+
+        <section className="relative overflow-hidden">
+          <div className="relative mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+            <SectionTitle
+              chip={<Chip label="Principles" count="5 rules" />}
+              title={
+                <>
+                  Built to feel <Highlight>like objects</Highlight>
+                </>
+              }
+              body="Five rules every component follows. They are why a dial here turns like a dial, and why the rest of the page stays still while it does."
+            />
+            <Features />
+          </div>
+        </section>
+
+        */}
+
+        {/* Blocks, each shown whole: what it is, what it is made of, and the way in */}
+        <section className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+          <SectionTitle
+            chip={<Chip label="Blocks" count={`${blocks.length} sections`} />}
+            title={
+              <>
+                Whole sections, <Highlight>assembled</Highlight>
+              </>
+            }
+            body="Heroes, gauges, pricing and more for one made-up uptime product, built from the same parts. Responsive, themed and ready to paste."
+            action={
+              <Link href="/blocks" className={linkArrow}>
+                All {blocks.length} blocks{" "}
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            }
+          />
+          {/* Two of them, image always on the right; the list fades out under a way to the rest */}
+          <div className="relative mt-16">
+            <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-26rem),transparent_calc(100%-4rem))] sm:space-y-24">
+              {blocks.slice(0, 2).map((b) => (
+                <article
+                  key={b.slug}
+                  className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16"
+                >
+                  <div>
+                    <p className="text-sm text-neutral-500">{b.category}</p>
+                    <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-neutral-950 dark:text-neutral-50 sm:text-3xl">
+                      {b.name}
+                    </h3>
+                    <p className="mt-4 text-base leading-7 text-pretty text-neutral-600 dark:text-neutral-400">
+                      {b.description}
+                    </p>
+                    <ul className="mt-5 flex flex-wrap gap-1.5">
+                      {b.uses.map((slug) => (
+                        <li key={slug}>
+                          <Link
+                            href={`/components/${slug}`}
+                            className="inline-flex rounded-md bg-neutral-100 dark:bg-neutral-900 px-2 py-1 text-[13px] text-neutral-700 dark:text-neutral-300 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:text-neutral-950 dark:hover:text-neutral-50"
+                          >
+                            {getItem(slug)?.name ?? slug}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-8 flex flex-wrap gap-2">
+                      <a
+                        href={`/view/blocks/${b.slug}`}
+                        target="_blank"
+                        className={`${btnSecondary} h-10 rounded-lg px-4 text-sm`}
+                      >
+                        <ExternalLink className="size-4" /> Live preview
+                      </a>
+                      <Link
+                        href={`/blocks/${b.slug}`}
+                        className={`${btnInk} h-10 rounded-lg px-4 text-sm`}
+                      >
+                        Get the code
+                      </Link>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/blocks/${b.slug}`}
+                    aria-label={`Open ${b.name}`}
+                    data-glow
+                    className="group block rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15"
+                  >
+                    <BlockThumb
+                      slug={b.slug}
+                      className="aspect-[16/10] rounded-xl ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]"
+                    />
+                  </Link>
+                </article>
               ))}
             </div>
+            <div className="absolute inset-x-0 bottom-16 flex justify-center">
+              <Link
+                href="/blocks"
+                className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
+              >
+                Show all {blocks.length} blocks{" "}
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Closing */}
-        <section className="px-6 pb-24">
-          <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-3xl bg-neutral-950 dark:bg-neutral-900 px-6 py-24 text-center ring-1 ring-neutral-50/10 sm:py-32">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.12)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_60%_70%_at_50%_100%,#000,transparent)]"
-            />
-            <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[700px] -translate-x-1/2 rounded-full bg-blue-500/30 blur-[100px]" />
-            <h2 className="relative mx-auto max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-white sm:text-6xl">
-              Make something people want to touch
-            </h2>
-            <p className="relative mx-auto mt-5 max-w-lg text-lg leading-8 text-neutral-400">Copy a component, keep the feel, make it yours.</p>
-            <div className="relative mt-10 flex flex-wrap justify-center gap-3">
-              <Link href="/components" className={`${btnPrimary} group h-11 rounded-full px-6 text-[15px]`}>
-                Browse components <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href="/setup"
-                className="inline-flex h-11 items-center rounded-full px-6 text-[15px] font-medium text-white ring-1 ring-white/15 transition-colors hover:bg-white/10"
-              >
-                Read the setup guide
-              </Link>
+        {/* Closing: one lit card, the ask on the left and the install running on the right */}
+        <section className="mx-auto max-w-[1400px] px-6 pb-28">
+          <div data-glow className="relative overflow-hidden rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]">
+            <div className="relative grid xl:grid-cols-[1.35fr_1fr]">
+              {/* The ask */}
+              <div className="flex min-w-0 flex-col px-6 pt-12 pb-0 sm:px-12 sm:pt-20">
+                <h2 className="max-w-2xl text-4xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-5xl">
+                  Make something people <Highlight>want to touch</Highlight>
+                </h2>
+                <p className="mt-5 max-w-md text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
+                  Copy a component, keep the feel, make it yours. No package to
+                  fight, no version to pin.
+                </p>
+                <div className="mt-9 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/components"
+                    className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}
+                  >
+                    Open the library{" "}
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                  <Link
+                    href="/setup"
+                    className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}
+                  >
+                    Read the setup guide
+                  </Link>
+                </div>
+                {/* A fader scale running along the foot */}
+                <div
+                  aria-hidden
+                  className="mt-16 flex h-10 items-end justify-between sm:mt-20"
+                >
+                  {Array.from({ length: 49 }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`w-px ${i % 8 === 0 ? "h-full" : i % 4 === 0 ? "h-5" : "h-3"} ${i <= 30 ? "bg-blue-600 dark:bg-blue-500" : "bg-neutral-950/15 dark:bg-neutral-50/15"}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Getting started, for real: the command to copy, and a terminal running it */}
+              <div className="flex min-w-0 flex-col border-t border-neutral-950/[0.06] dark:border-neutral-50/[0.06] xl:border-t-0 xl:border-l">
+                <div className="flex h-11 items-center justify-between gap-3 border-b border-neutral-950/[0.06] dark:border-neutral-50/[0.06] px-6">
+                  <span className="text-[13px] text-neutral-500">
+                    Install the shared packages
+                  </span>
+                  <CopyButton value={INSTALL} size="sm" />
+                </div>
+                <InstallTerminal />
+              </div>
             </div>
           </div>
         </section>
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
