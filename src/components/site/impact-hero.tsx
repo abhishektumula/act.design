@@ -16,8 +16,8 @@ import "./impact-hero.css";
  * of a planet seen from orbit. Every few seconds a meteor takes one of them: it
  * comes in slowly, gathering speed, lighting the dots behind it in its colour,
  * and where the line meets the planet it strikes: a bloom of light, a streak
- * along the horizon, shockwaves flattened onto the surface, a plume of dust,
- * sparks thrown up and an ember left glowing.
+ * along the horizon, rings spreading over the surface and a patch of heat
+ * that cools away.
  *
  * The planet is painted once onto a canvas (procedural land, sea and cloud, lit
  * from the upper left); everything that moves is SVG on top of it, in the same
@@ -33,8 +33,9 @@ const CY = TOP + R;
 const L = 1050; // length of each line
 const GAP = 11; // between dots
 const TRAIL = 230;
-const FALL = 2300; // ms for a meteor to come down
-const FADE = 700; // ms for its trail to go out after impact
+const FALL = 2600; // ms for a meteor to come down
+const FADE = 900; // ms for its trail to go out after impact
+const SINK = 220; // ms for the head to melt into the flash
 
 const arcY = (x: number) => CY - Math.sqrt(R * R - (x - CX) ** 2);
 /** The horizon's slope at x, in degrees, so streaks and shockwaves lie along it. */
@@ -59,67 +60,48 @@ const LINES: Line[] = [130, 310, 500, 700, 890, 1070].map((x, i) => {
 });
 
 type Meteor = { line: number; t0: number; hit: boolean };
-type Impact = {
-  id: number;
-  x: number;
-  y: number;
-  color: string;
-  angle: number;
-  sparks: { vx: number; up: number; r: number; d: number }[];
-  dust: { vx: number; up: number; r: number }[];
-};
+type Impact = { id: number; x: number; y: number; color: string; angle: number };
 
 let impactId = 0;
-const out = [0.16, 1, 0.3, 1] as const;
+const out = [0.22, 1, 0.36, 1] as const;
+/** Grow from nothing about the impact point, by transform only, so it stays smooth. */
+const from = { transformBox: "fill-box", transformOrigin: "center" } as const;
 
+/**
+ * The strike, kept small and calm: one flash, a thin streak along the horizon,
+ * two rings spreading across the surface (only below the horizon, so nothing
+ * climbs into the sky), and a patch of heat that cools from white through amber
+ * to nothing. Everything grows and fades in a single eased tween.
+ */
 function Strike({ i }: { i: Impact }) {
-  const rot = `rotate(${i.angle} ${i.x} ${i.y})`;
   return (
-    <g style={{ color: i.color }}>
-      {/* An ember left glowing in the crater */}
-      <motion.circle cx={i.x} cy={i.y} fill="url(#ember)" initial={{ r: 4, opacity: 0 }} animate={{ r: [4, 26, 22], opacity: [0, 1, 0] }} transition={{ duration: 3.2, times: [0, 0.15, 1], ease: "easeOut" }} />
-      {/* Bloom */}
-      <motion.circle cx={i.x} cy={i.y} fill="url(#bloom)" initial={{ r: 0, opacity: 1 }} animate={{ r: 60, opacity: 0 }} transition={{ duration: 1, ease: out }} />
+    <g style={{ color: i.color }} transform={`rotate(${i.angle} ${i.x} ${i.y})`}>
+      {/* Heat, lying on the ground and cooling slowly */}
+      <g clipPath="url(#on-planet)">
+        <motion.ellipse cx={i.x} cy={i.y} rx={46} ry={12} fill="url(#heat)" style={from} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: [0, 1, 0] }} transition={{ scale: { duration: 1.4, ease: out }, opacity: { duration: 3.2, times: [0, 0.06, 1], ease: "easeOut" } }} />
+        {/* Rings across the surface */}
+        {[0, 0.22].map((delay, k) => (
+          <motion.ellipse
+            key={delay}
+            cx={i.x}
+            cy={i.y}
+            rx={130 - k * 30}
+            ry={16 - k * 4}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.2 - k * 0.3}
+            vectorEffect="non-scaling-stroke"
+            style={from}
+            initial={{ scale: 0.04, opacity: 0.8 }}
+            animate={{ scale: 1, opacity: 0 }}
+            transition={{ duration: 2.2, delay, ease: out }}
+          />
+        ))}
+      </g>
+      {/* Flash */}
+      <motion.circle cx={i.x} cy={i.y} r={44} fill="url(#bloom)" style={from} initial={{ scale: 0.1, opacity: 1 }} animate={{ scale: 1, opacity: 0 }} transition={{ duration: 1.1, ease: out }} />
       {/* A streak of light along the horizon */}
-      <motion.ellipse cx={i.x} cy={i.y} fill="white" transform={rot} initial={{ rx: 0, ry: 1.6, opacity: 1 }} animate={{ rx: 100, ry: 0.6, opacity: 0 }} transition={{ duration: 0.7, ease: out }} />
-      {/* Core flash */}
-      <motion.circle cx={i.x} cy={i.y} fill="white" initial={{ r: 0, opacity: 1 }} animate={{ r: 12, opacity: 0 }} transition={{ duration: 0.4, ease: out }} />
-      {/* Shockwaves, flattened onto the surface */}
-      {[0, 0.15, 0.32].map((delay, k) => (
-        <motion.ellipse
-          key={delay}
-          cx={i.x}
-          cy={i.y}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.4 - k * 0.3}
-          transform={rot}
-          initial={{ rx: 2, ry: 0.5, opacity: 0.9 }}
-          animate={{ rx: 120 - k * 25, ry: 10 - k * 2.5, opacity: 0 }}
-          transition={{ duration: 1.6, delay, ease: out }}
-        />
-      ))}
-      {/* A plume of dust rising and spreading */}
-      {i.dust.map((p, k) => (
-        <motion.circle
-          key={`d${k}`}
-          fill="url(#dust)"
-          initial={{ cx: i.x, cy: i.y, r: 3, opacity: 0.8 }}
-          animate={{ cx: i.x + p.vx, cy: i.y - p.up, r: p.r, opacity: 0 }}
-          transition={{ duration: 2.2, ease: out }}
-        />
-      ))}
-      {/* Sparks thrown up and falling back */}
-      {i.sparks.map((s, k) => (
-        <motion.circle
-          key={`s${k}`}
-          r={s.r}
-          fill={k % 3 ? "currentColor" : "white"}
-          initial={{ cx: i.x, cy: i.y, opacity: 1 }}
-          animate={{ cx: [i.x, i.x + s.vx * 0.6, i.x + s.vx], cy: [i.y, i.y - s.up, i.y - s.up * 0.25], opacity: [1, 1, 0] }}
-          transition={{ duration: 1.3, delay: s.d, ease: "easeOut", times: [0, 0.5, 1] }}
-        />
-      ))}
+      <motion.ellipse cx={i.x} cy={i.y} rx={90} ry={0.9} fill="white" style={from} initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: 0 }} transition={{ duration: 0.9, ease: out }} />
     </g>
   );
 }
@@ -159,7 +141,7 @@ function Sky() {
       timer = window.setTimeout(launch, 1700 + Math.random() * 1500);
     };
 
-    const paint = (line: number, head: number, fade: number) => {
+    const paint = (line: number, head: number, fade: number, glow = 0) => {
       const l = LINES[line];
       const els = dots.current[line];
       for (let k = 0; k < els.length; k++) {
@@ -182,7 +164,7 @@ function Sky() {
         const d = Math.min(head, L);
         const p = l.dots[0];
         h.setAttribute("transform", `translate(${p.x + l.dx * d} ${p.y + l.dy * d})`);
-        h.style.opacity = head <= L && fade > 0 ? String(Math.min(1, head / 120)) : "0";
+        h.style.opacity = String(glow);
       }
     };
 
@@ -191,27 +173,29 @@ function Sky() {
         const met = meteors[m];
         const t = (now - met.t0) / FALL;
         if (t < 1) {
-          paint(met.line, t ** 1.8 * L, 1); // comes in slowly, gathering speed
+          // Eases in from rest to a steady speed, with no jolt at either end of the ramp
+          const head = (1 - Math.cos((t * Math.PI) / 2)) * L;
+          paint(met.line, head, 1, Math.min(1, t / 0.18));
         } else {
           if (!met.hit) {
             met.hit = true;
             const l = LINES[met.line];
             const id = ++impactId;
-            const dir = Math.sign(l.dx);
             const imp: Impact = {
               id,
               x: l.x,
               y: l.y,
               color: l.color,
               angle: tilt(l.x),
-              sparks: Array.from({ length: 12 }, () => ({ vx: (Math.random() - 0.5) * 120 + dir * 40, up: 18 + Math.random() * 50, r: 0.7 + Math.random() * 1.4, d: Math.random() * 0.12 })),
-              dust: Array.from({ length: 5 }, () => ({ vx: (Math.random() - 0.5) * 60 + dir * 20, up: 10 + Math.random() * 22, r: 10 + Math.random() * 14 })),
             };
             setImpacts((all) => [...all, imp]);
             window.setTimeout(() => setImpacts((all) => all.filter((x) => x.id !== id)), 3400);
           }
-          const q = (now - met.t0 - FALL) / FADE;
-          paint(met.line, L + 1, Math.max(0, 1 - q));
+          const since = now - met.t0 - FALL;
+          const q = Math.min(1, since / FADE);
+          const k = 1 - q * q * (3 - 2 * q); // smoothstep out
+          const sink = Math.max(0, 1 - since / SINK);
+          paint(met.line, L + 1, k, sink * sink);
           if (q >= 1) {
             paint(met.line, -1, 0);
             meteors.splice(m, 1);
@@ -240,14 +224,11 @@ function Sky() {
           <stop offset="0.25" stopColor="currentColor" stopOpacity="0.6" />
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="ember">
-          <stop offset="0" stopColor="#fff7ed" stopOpacity="1" />
-          <stop offset="0.3" stopColor="#fb923c" stopOpacity="0.8" />
+        <radialGradient id="heat">
+          <stop offset="0" stopColor="#fffbeb" stopOpacity="1" />
+          <stop offset="0.25" stopColor="#fcd34d" stopOpacity="0.75" />
+          <stop offset="0.6" stopColor="#f97316" stopOpacity="0.3" />
           <stop offset="1" stopColor="#f97316" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="dust">
-          <stop offset="0" stopColor="#cbd5e1" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#cbd5e1" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="meteor-glow">
           <stop offset="0" stopColor="currentColor" stopOpacity="0.9" />
@@ -273,6 +254,9 @@ function Sky() {
           <stop offset="0" stopColor="#38bdf8" stopOpacity="0" />
           <stop offset="1" stopColor="#38bdf8" stopOpacity="0.28" />
         </linearGradient>
+        <clipPath id="on-planet">
+          <path d={`${arc} L ${W + 300} 3000 L -300 3000 Z`} />
+        </clipPath>
         <clipPath id="above-planet">
           <path d={`${arc} L ${W + 300} -2000 L -300 -2000 Z`} />
         </clipPath>
