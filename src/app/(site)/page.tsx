@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-import { ImpactHero } from "@/components/site/impact-hero";
+import { CardHero } from "@/components/site/card-hero";
 import { BlockThumb } from "@/components/site/block-frame";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
@@ -32,9 +32,9 @@ export default function Home() {
   return (
     <>
       <main>
-        <ImpactHero />
+        <CardHero />
 
-        {/* Components, once the planet has faded fully into the page */}
+        {/* Components */}
         <section className="relative pt-16 sm:pt-24">
           <div className="relative mx-auto max-w-[1400px] px-6 pb-20 sm:pb-28">
             <SectionTitle
