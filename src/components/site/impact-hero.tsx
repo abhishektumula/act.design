@@ -17,7 +17,7 @@ import "./impact-hero.css";
  * comes in slowly, gathering speed, lighting the dots behind it in its colour,
  * and where the line meets the planet it strikes: a bloom of light, a streak
  * along the horizon, shockwaves flattened onto the surface, a plume of dust,
- * sparks thrown up and an ember left glowing, with a label of what landed.
+ * sparks thrown up and an ember left glowing.
  *
  * The planet is painted once onto a canvas (procedural land, sea and cloud, lit
  * from the upper left); everything that moves is SVG on top of it, in the same
@@ -41,7 +41,6 @@ const arcY = (x: number) => CY - Math.sqrt(R * R - (x - CX) ** 2);
 const tilt = (x: number) => (Math.atan((x - CX) / Math.sqrt(R * R - (x - CX) ** 2)) * 180) / Math.PI;
 
 const COLORS = ["#60a5fa", "#93c5fd", "#a5b4fc", "#7dd3fc", "#c4b5fd", "#60a5fa"];
-const LABELS = ["Springs, not timers", "Real detents", "Keyboard first", "Reduced motion", "Light and dark", "Copy and paste", "No lock-in", "Touch ready"];
 
 type Line = { x: number; y: number; dx: number; dy: number; color: string; dots: { x: number; y: number }[] };
 
@@ -65,7 +64,6 @@ type Impact = {
   x: number;
   y: number;
   color: string;
-  label: string;
   angle: number;
   sparks: { vx: number; up: number; r: number; d: number }[];
   dust: { vx: number; up: number; r: number }[];
@@ -81,9 +79,9 @@ function Strike({ i }: { i: Impact }) {
       {/* An ember left glowing in the crater */}
       <motion.circle cx={i.x} cy={i.y} fill="url(#ember)" initial={{ r: 4, opacity: 0 }} animate={{ r: [4, 26, 22], opacity: [0, 1, 0] }} transition={{ duration: 3.2, times: [0, 0.15, 1], ease: "easeOut" }} />
       {/* Bloom */}
-      <motion.circle cx={i.x} cy={i.y} fill="url(#bloom)" initial={{ r: 0, opacity: 1 }} animate={{ r: 90, opacity: 0 }} transition={{ duration: 1.1, ease: out }} />
+      <motion.circle cx={i.x} cy={i.y} fill="url(#bloom)" initial={{ r: 0, opacity: 1 }} animate={{ r: 60, opacity: 0 }} transition={{ duration: 1, ease: out }} />
       {/* A streak of light along the horizon */}
-      <motion.ellipse cx={i.x} cy={i.y} fill="white" transform={rot} initial={{ rx: 0, ry: 1.6, opacity: 1 }} animate={{ rx: 140, ry: 0.6, opacity: 0 }} transition={{ duration: 0.7, ease: out }} />
+      <motion.ellipse cx={i.x} cy={i.y} fill="white" transform={rot} initial={{ rx: 0, ry: 1.6, opacity: 1 }} animate={{ rx: 100, ry: 0.6, opacity: 0 }} transition={{ duration: 0.7, ease: out }} />
       {/* Core flash */}
       <motion.circle cx={i.x} cy={i.y} fill="white" initial={{ r: 0, opacity: 1 }} animate={{ r: 12, opacity: 0 }} transition={{ duration: 0.4, ease: out }} />
       {/* Shockwaves, flattened onto the surface */}
@@ -97,7 +95,7 @@ function Strike({ i }: { i: Impact }) {
           strokeWidth={1.4 - k * 0.3}
           transform={rot}
           initial={{ rx: 2, ry: 0.5, opacity: 0.9 }}
-          animate={{ rx: 170 - k * 30, ry: 14 - k * 3, opacity: 0 }}
+          animate={{ rx: 120 - k * 25, ry: 10 - k * 2.5, opacity: 0 }}
           transition={{ duration: 1.6, delay, ease: out }}
         />
       ))}
@@ -122,20 +120,6 @@ function Strike({ i }: { i: Impact }) {
           transition={{ duration: 1.3, delay: s.d, ease: "easeOut", times: [0, 0.5, 1] }}
         />
       ))}
-      {/* What landed */}
-      <foreignObject x={i.x - 100} y={i.y - 86} width={200} height={40} overflow="visible">
-        <motion.div
-          initial={{ opacity: 0, y: 14, scale: 0.85, filter: "blur(6px)" }}
-          animate={{ opacity: [0, 1, 1, 0], y: [14, 0, -4, -16], scale: [0.85, 1, 1, 1], filter: ["blur(6px)", "blur(0px)", "blur(0px)", "blur(4px)"] }}
-          transition={{ duration: 3, delay: 0.15, times: [0, 0.14, 0.78, 1], ease: "easeOut" }}
-          className="flex justify-center"
-        >
-          <span className="impact-label">
-            <span className="size-1.5 rounded-full bg-current" style={{ boxShadow: "0 0 10px currentColor" }} />
-            <span className="text-neutral-900 dark:text-neutral-100">{i.label}</span>
-          </span>
-        </motion.div>
-      </foreignObject>
     </g>
   );
 }
@@ -167,7 +151,6 @@ function Sky() {
     const meteors: Meteor[] = [];
     let raf = 0;
     let timer = 0;
-    let label = 0;
 
     const launch = () => {
       const busy = new Set(meteors.map((m) => m.line));
@@ -220,10 +203,9 @@ function Sky() {
               x: l.x,
               y: l.y,
               color: l.color,
-              label: LABELS[label++ % LABELS.length],
               angle: tilt(l.x),
-              sparks: Array.from({ length: 16 }, () => ({ vx: (Math.random() - 0.5) * 170 + dir * 50, up: 25 + Math.random() * 75, r: 0.7 + Math.random() * 1.4, d: Math.random() * 0.12 })),
-              dust: Array.from({ length: 6 }, () => ({ vx: (Math.random() - 0.5) * 70 + dir * 25, up: 12 + Math.random() * 30, r: 14 + Math.random() * 18 })),
+              sparks: Array.from({ length: 12 }, () => ({ vx: (Math.random() - 0.5) * 120 + dir * 40, up: 18 + Math.random() * 50, r: 0.7 + Math.random() * 1.4, d: Math.random() * 0.12 })),
+              dust: Array.from({ length: 5 }, () => ({ vx: (Math.random() - 0.5) * 60 + dir * 20, up: 10 + Math.random() * 22, r: 10 + Math.random() * 14 })),
             };
             setImpacts((all) => [...all, imp]);
             window.setTimeout(() => setImpacts((all) => all.filter((x) => x.id !== id)), 3400);

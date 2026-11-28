@@ -11,10 +11,14 @@ import { InstallTerminal, INSTALL } from "@/components/site/install-terminal";
 import { Chip, Highlight, SectionTitle } from "@/components/site/fx";
 import { btnInk, btnSecondary } from "@/components/site/styles";
 import "@/components/site/impact-hero.css";
-import { blocks, getItem, registry } from "@/registry/meta";
+import { blocks, getBlock, getItem, registry } from "@/registry/meta";
+import { DialGallery, PHOTOS } from "@/components/ui/dial-gallery";
 import { ExternalLink } from "lucide-react";
 
 const linkArrow = `${btnSecondary} group h-10 rounded-lg px-4 text-sm`;
+
+/** Three blocks, in this order. */
+const featuredBlocks = ["feature-illustrations", "bento-focus", "hero-sky"].flatMap((slug) => getBlock(slug) ?? []);
 
 /** Four pieces only, the ones nobody else has: two wide and two narrow, the last row fading out under the way to the rest. */
 const layout: [string, string][] = [
@@ -30,8 +34,8 @@ export default function Home() {
       <main>
         <ImpactHero />
 
-        {/* Components, rising straight out of the planet's fade */}
-        <section className="relative -mt-16 sm:-mt-28">
+        {/* Components, once the planet has faded fully into the page */}
+        <section className="relative pt-16 sm:pt-24">
           <div className="relative mx-auto max-w-[1400px] px-6 pb-20 sm:pb-28">
             <SectionTitle
               chip={
@@ -53,7 +57,12 @@ export default function Home() {
             <div className="relative mt-14">
               <div className="grid gap-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-20rem),transparent_calc(100%-2rem))] md:grid-cols-2 lg:grid-cols-3">
                 {layout.map(([slug, className]) => (
-                  <PreviewTile key={slug} slug={slug} className={`tile-raised ${className}`} />
+                  <PreviewTile key={slug} slug={slug} className={`tile-raised ${className}`}>
+                    {/* The gallery fills its stage edge to edge rather than sitting in it as a second card */}
+                    {slug === "dial-gallery" ? (
+                      <DialGallery items={PHOTOS} defaultValue={1} className="h-full max-w-none rounded-none bg-transparent shadow-none ring-0 dark:bg-transparent dark:shadow-none dark:ring-0" />
+                    ) : undefined}
+                  </PreviewTile>
                 ))}
               </div>
               <div className="absolute inset-x-0 bottom-10 flex justify-center">
@@ -103,10 +112,10 @@ export default function Home() {
               </Link>
             }
           />
-          {/* Two of them, image always on the right; the list fades out under a way to the rest */}
+          {/* Three of them, image always on the right; the list fades out under a way to the rest */}
           <div className="relative mt-16">
             <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-26rem),transparent_calc(100%-4rem))] sm:space-y-24">
-              {blocks.slice(0, 2).map((b) => (
+              {featuredBlocks.map((b) => (
                 <article
                   key={b.slug}
                   className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16"
