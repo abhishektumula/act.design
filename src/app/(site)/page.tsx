@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-import { Hero } from "@/components/site/hero";
+// The inspector hero is parked: swap <CentredHero /> below for <Hero /> and restore this import to bring it back.
+// import { Hero } from "@/components/site/hero";
+import { CentredHero } from "@/components/site/centred-hero";
 import { FeelCards } from "@/components/site/feel-cards";
 import { LayerText } from "@/components/ui/layer-text";
 import { BlockThumb } from "@/components/site/block-frame";
@@ -35,7 +37,8 @@ export default function Home() {
   return (
     <>
       <main>
-        <Hero />
+        {/* <Hero /> — the inspector hero, parked for now */}
+        <CentredHero />
 
         {/* Four principles, each acted out by a small isometric drawing on hover */}
         <FeelCards />
