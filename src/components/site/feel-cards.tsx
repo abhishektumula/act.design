@@ -288,13 +288,13 @@ function Card({ title, body, Art }: (typeof CARDS)[number]) {
 
 export function FeelCards() {
   return (
-    <section className="relative pt-10 pb-20 sm:pt-16 sm:pb-28">
+    <section className="relative pt-10 sm:pt-16">
       <div className="mx-auto max-w-[1400px] px-6">
-        <h2 className="max-w-3xl pb-1 text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.045em] text-balance">
+        <h2 className="max-w-3xl pb-1 font-display text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance">
           <span className="block text-neutral-950 dark:text-neutral-50">Built for the part</span>
           <span className="block text-blue-600 dark:text-blue-500">your hand notices</span>
         </h2>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
+        <p className="mt-5 max-w-xl font-display text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
           Four things every component gets right before it gets a single prop.
         </p>
         <div className="mt-14 grid border-y border-neutral-950/[0.07] dark:border-neutral-50/[0.08] sm:grid-cols-2 lg:grid-cols-4 [&>*]:border-neutral-950/[0.07] dark:[&>*]:border-neutral-50/[0.08] max-sm:[&>*+*]:border-t sm:[&>*:nth-child(even)]:border-l lg:[&>*+*]:border-l sm:max-lg:[&>*:nth-child(n+3)]:border-t">
