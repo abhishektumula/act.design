@@ -220,7 +220,12 @@ export default function Home() {
               .
             </p>
           </div>
-          <HomeDrift />
+          {/* The canvas keeps to the page's width, fading out at both sides */}
+          <div className="mx-auto max-w-[1400px] px-6">
+            <div className="[mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)]">
+              <HomeDrift />
+            </div>
+          </div>
         </section>
 
         {/*
