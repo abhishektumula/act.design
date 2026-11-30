@@ -11,6 +11,7 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
   --font-serif: var(--font-instrument-serif);
+  --font-display: var(--font-instrument-sans);
 }
 
 :root {
