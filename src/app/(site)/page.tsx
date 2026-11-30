@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
 import { Hero } from "@/components/site/hero";
+import { FeelCards } from "@/components/site/feel-cards";
 import { LayerText } from "@/components/ui/layer-text";
 import { BlockThumb } from "@/components/site/block-frame";
 import { HomeDrift } from "@/components/site/home-drift";
@@ -35,6 +36,9 @@ export default function Home() {
     <>
       <main>
         <Hero />
+
+        {/* Four principles, each acted out by a small isometric drawing on hover */}
+        <FeelCards />
 
         {/* The name, set in Layer Text: every letter is a layer you can select */}
         <section aria-label="act.design" className="relative overflow-hidden border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] py-16 sm:py-24">
