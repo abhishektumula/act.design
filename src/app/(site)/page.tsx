@@ -7,7 +7,8 @@ import { CentredHero } from "@/components/site/centred-hero";
 import { FeelCards } from "@/components/site/feel-cards";
 import { BlockThumb } from "@/components/site/block-frame";
 import { HomeDrift } from "@/components/site/home-drift";
-import { PruneShowcase } from "@/components/site/prune-showcase";
+// Parked with the AI section below:
+// import { PruneShowcase } from "@/components/site/prune-showcase";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
 import { PreviewTile } from "@/components/site/preview-tile";
@@ -20,17 +21,16 @@ import { ExternalLink } from "lucide-react";
 
 const linkArrow = `${btnSecondary} group h-10 rounded-lg px-4 text-sm`;
 
-/** Bento placement for the component index: the most hands-on pieces first. Three columns, no holes. */
+/** The four pieces on the home page: two wide and two narrow, the last row fading out under the way to the rest. */
 const layout: [string, string][] = [
-  ["layer-text", "lg:col-span-2 h-[460px]"],
-  ["prune-reveal-animation", "lg:row-span-2 h-[660px] lg:h-auto"],
-  ["compare-slider", "lg:col-span-2 h-[560px]"],
-  ["dial", "lg:col-span-2 h-[540px]"],
-  ["fader", "h-[540px]"],
-  ["trash-bin", "lg:col-span-2 h-[500px]"],
-  ["card-stack", "h-[500px]"],
-  ["timeline", "lg:col-span-3 h-[500px]"],
+  ["layer-text", "lg:col-span-2 h-[480px]"],
+  ["prune-reveal-animation", "h-[480px]"],
+  ["compare-slider", "h-[460px]"],
+  ["timeline", "lg:col-span-2 h-[460px]"],
 ];
+
+/** The three blocks shown on the home page, in this order. */
+const featuredBlocks = ["hero-horizon", "feature-illustrations", "bento-focus"].flatMap((slug) => blocks.find((b) => b.slug === slug) ?? []);
 
 export default function Home() {
   return (
@@ -62,15 +62,29 @@ export default function Home() {
                 </Link>
               }
             />
-            <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {layout.map(([slug, className]) => (
-                <PreviewTile key={slug} slug={slug} className={className} />
-              ))}
+            <div className="relative mt-14">
+              <div className="grid gap-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-20rem),transparent_calc(100%-2rem))] md:grid-cols-2 lg:grid-cols-3">
+                {layout.map(([slug, className]) => (
+                  <PreviewTile key={slug} slug={slug} className={className} />
+                ))}
+              </div>
+              <div className="absolute inset-x-0 bottom-10 flex justify-center">
+                <Link
+                  href="/components"
+                  className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
+                >
+                  View all {registry.length} components{" "}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* AI: an image that arrives by being pruned into view */}
+        {/*
+          AI · Prune Reveal showcase: parked for now. PruneShowcase (prune-showcase.tsx) stays in
+          the project; uncomment this section and its import to bring it back.
+
         <section className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
           <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
             <div>
@@ -103,42 +117,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* An endless canvas of images drifting one way: Drift Canvas */}
-        <section aria-labelledby="drift-title" className="py-20 sm:py-28">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <h2 id="drift-title" className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-              A canvas that <Highlight>never ends</Highlight>
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
-              Every component on one canvas, drifting one way forever like a marquee in two directions. Grab it and move it anywhere, or open any card. It is{" "}
-              <Link href="/components/drift-canvas" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">
-                Drift Canvas
-              </Link>
-              .
-            </p>
-          </div>
-          <HomeDrift />
-        </section>
-
-        {/*
-          Principles ("Five rules"): parked for now. The component (features.tsx, principles.css)
-          stays in the project; uncomment this section and the Features import to bring it back.
-
-        <section className="relative overflow-hidden">
-          <div className="relative mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
-            <SectionTitle
-              chip={<Chip label="Principles" count="5 rules" />}
-              title={
-                <>
-                  Built to feel <Highlight>like objects</Highlight>
-                </>
-              }
-              body="Five rules every component follows. They are why a dial here turns like a dial, and why the rest of the page stays still while it does."
-            />
-            <Features />
-          </div>
-        </section>
-
         */}
 
         {/* Blocks, each shown whole: what it is, what it is made of, and the way in */}
@@ -158,10 +136,10 @@ export default function Home() {
               </Link>
             }
           />
-          {/* Two of them, image always on the right; the list fades out under a way to the rest */}
+          {/* Three chosen ones, image always on the right; the list fades out under a way to the rest */}
           <div className="relative mt-16">
-            <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-26rem),transparent_calc(100%-4rem))] sm:space-y-24">
-              {blocks.slice(0, 2).map((b) => (
+            <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-15rem),transparent_calc(100%-1rem))] sm:space-y-24">
+              {featuredBlocks.map((b) => (
                 <article
                   key={b.slug}
                   className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16"
@@ -216,7 +194,7 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            <div className="absolute inset-x-0 bottom-16 flex justify-center">
+            <div className="absolute inset-x-0 bottom-6 flex justify-center">
               <Link
                 href="/blocks"
                 className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
@@ -227,6 +205,44 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* An endless canvas of images drifting one way: Drift Canvas */}
+        <section aria-labelledby="drift-title" className="py-20 sm:py-28">
+          <div className="mx-auto max-w-[1400px] px-6">
+            <h2 id="drift-title" className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
+              A canvas that <Highlight>never ends</Highlight>
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
+              Every component on one canvas, drifting one way forever like a marquee in two directions. Grab it and move it anywhere, or open any card. It is{" "}
+              <Link href="/components/drift-canvas" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">
+                Drift Canvas
+              </Link>
+              .
+            </p>
+          </div>
+          <HomeDrift />
+        </section>
+
+        {/*
+          Principles ("Five rules"): parked for now. The component (features.tsx, principles.css)
+          stays in the project; uncomment this section and the Features import to bring it back.
+
+        <section className="relative overflow-hidden">
+          <div className="relative mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+            <SectionTitle
+              chip={<Chip label="Principles" count="5 rules" />}
+              title={
+                <>
+                  Built to feel <Highlight>like objects</Highlight>
+                </>
+              }
+              body="Five rules every component follows. They are why a dial here turns like a dial, and why the rest of the page stays still while it does."
+            />
+            <Features />
+          </div>
+        </section>
+
+        */}
 
         {/* Closing: one lit card, the ask on the left and the install running on the right */}
         <section className="mx-auto max-w-[1400px] px-6 pb-28">
