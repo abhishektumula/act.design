@@ -5,7 +5,6 @@ import { Footer } from "@/components/site/footer";
 // import { Hero } from "@/components/site/hero";
 import { CentredHero } from "@/components/site/centred-hero";
 import { FeelCards } from "@/components/site/feel-cards";
-import { LayerText } from "@/components/ui/layer-text";
 import { BlockThumb } from "@/components/site/block-frame";
 import { HomeDrift } from "@/components/site/home-drift";
 import { PruneShowcase } from "@/components/site/prune-showcase";
@@ -42,16 +41,6 @@ export default function Home() {
 
         {/* Four principles, each acted out by a small isometric drawing on hover */}
         <FeelCards />
-
-        {/* The name, set in Layer Text: every letter is a layer you can select */}
-        <section aria-label="act.design" className="relative overflow-hidden border-y border-neutral-950/[0.06] dark:border-neutral-50/[0.06] py-16 sm:py-24">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center px-6">
-            <LayerText text="act.design" size="clamp(4rem, 16vw, 15rem)" weight={800} tracking={-0.05} handle={10} className="text-neutral-950 dark:text-neutral-50" />
-            <p className="mt-12 text-sm text-neutral-500">
-              Point at a letter. This is <Link href="/components/layer-text" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">Layer Text</Link>, one of the components.
-            </p>
-          </div>
-        </section>
 
         {/* Components */}
         <section className="relative">
