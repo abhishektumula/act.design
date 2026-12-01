@@ -66,6 +66,17 @@ const COLORS = [
   { name: "Neutral", value: "var(--color-neutral-500)" },
 ];
 
+/* Deeper shades for filled buttons, so white labels stay readable. */
+const BUTTON_COLORS = [
+  { name: "Signal", value: "var(--color-blue-600)" },
+  { name: "Sky", value: "var(--color-sky-600)" },
+  { name: "Emerald", value: "var(--color-emerald-600)" },
+  { name: "Violet", value: "var(--color-violet-600)" },
+  { name: "Rose", value: "var(--color-rose-600)" },
+  { name: "Orange", value: "var(--color-orange-600)" },
+  { name: "Neutral", value: "var(--color-neutral-700)" },
+];
+
 const STREAKS = [
   { name: "Amber", value: "var(--color-amber-400)" },
   { name: "Red", value: "var(--color-red-500)" },
@@ -410,16 +421,18 @@ export const playgrounds: Record<string, Playground> = {
     component: "Button",
     controls: [
       { type: "text", key: "children", label: "Label" },
-      { type: "select", key: "tone", label: "Tone", options: ["signal", "ink", "paper", "ghost"] },
+      { type: "select", key: "tone", label: "Tone", options: ["signal", "ink", "paper", "ghost", "orb", "glass"] },
       { type: "select", key: "size", label: "Size", options: ["sm", "md", "lg"] },
+      { type: "color", key: "accent", label: "Accent", options: BUTTON_COLORS },
       { type: "text", key: "hotkey", label: "Hotkey" },
       { type: "boolean", key: "disabled", label: "Disabled" },
     ],
-    defaults: { children: "Save changes", tone: "signal", size: "md", hotkey: "s", disabled: false },
+    defaults: { children: "Save changes", tone: "signal", size: "md", accent: "var(--color-blue-600)", hotkey: "s", disabled: false },
     render: (v) => (
       <Button
-        tone={str(v.tone) as "signal" | "ink" | "paper" | "ghost"}
+        tone={str(v.tone) as "signal" | "ink" | "paper" | "ghost" | "orb" | "glass"}
         size={str(v.size) as "sm" | "md" | "lg"}
+        accent={str(v.accent)}
         hotkey={str(v.hotkey) || undefined}
         disabled={!!v.disabled}
       >
