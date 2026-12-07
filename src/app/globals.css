@@ -42,7 +42,12 @@ body {
 @utility hatch {
   background-image: repeating-linear-gradient(
     -45deg,
-    color-mix(in oklab, light-dark(var(--color-blue-600), var(--color-blue-500)) 22%, transparent) 0 1px,
+    color-mix(
+        in oklab,
+        light-dark(var(--color-blue-600), var(--color-blue-500)) 22%,
+        transparent
+      )
+      0 1px,
     transparent 1px 6px
   );
 }
@@ -84,7 +89,11 @@ body {
 
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: light-dark(var(--color-neutral-200), var(--color-neutral-800)) transparent;
+  scrollbar-color: light-dark(
+      var(--color-neutral-200),
+      var(--color-neutral-800)
+    )
+    transparent;
 }
 
 /* Paper grain for site surfaces. */
@@ -121,7 +130,12 @@ body {
     #ff5f6d
   );
   mask:
-    radial-gradient(260px circle at var(--gx, -9999px) var(--gy, -9999px), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 75%),
+    radial-gradient(
+      260px circle at var(--gx, -9999px) var(--gy, -9999px),
+      #000 0%,
+      rgb(0 0 0 / 0.35) 45%,
+      transparent 75%
+    ),
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: intersect, exclude, add;

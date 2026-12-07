@@ -10,7 +10,7 @@ import { Chip } from "./fx";
 /*
  * The landing hero, kept plain: on the page colour, the newest component and the
  * count, a headline and the line under it set in the display face (Instrument
- * Sans), and the two keys (Button's orb and glass tones), all centred. Dashed construction lines frame the hero on
+ * Sans), and the two keys (Button's gloss and glass tones), all centred. Dashed construction lines frame the hero on
  * the site container's edges: one just under the navbar, one where the hero gives way
  * to the next section, and the margins running top to bottom. Each part rises out of
  * a blur in turn.
@@ -128,7 +128,7 @@ export function CentredHero() {
               {...rise(0.24)}
               className="mt-10 flex flex-wrap items-center justify-center gap-4"
             >
-              <Link href="/components" className={buttonVariants({ tone: "orb", size: "lg", className: "group" })}>
+              <Link href="/components" className={buttonVariants({ tone: "gloss", size: "lg", className: "group" })}>
                 Browse components{" "}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>

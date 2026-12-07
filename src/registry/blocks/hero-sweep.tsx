@@ -152,7 +152,7 @@ export function HeroSweep({ className }: { className?: string }) {
             Echo listens for your brand in 12 cities, all day. When one of them starts talking about you, it&apos;s on your screen before the thread peaks.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button tone="signal" size="lg">
+            <Button tone="gloss" size="lg">
               Start listening free
             </Button>
             <Button size="lg">
