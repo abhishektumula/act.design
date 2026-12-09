@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { LivePreview } from "./live-preview";
+import type { ReactNode } from "react";
 import { getItem } from "@/registry/meta";
 import { cn } from "@/lib/utils";
 import { Badge } from "./fx";
 
-/** A live specimen of a registry component: the stage on top, its name and what it does below. */
-export function PreviewTile({ slug, className = "h-[420px]" }: { slug: string; className?: string }) {
+/**
+ * A live specimen of a registry component: the stage on top, its name and what it does below.
+ * Pass children to put the component on the stage yourself, edge to edge, instead of its padded demo.
+ */
+export function PreviewTile({ slug, className = "h-[420px]", children }: { slug: string; className?: string; children?: ReactNode }) {
   const item = getItem(slug);
   if (!item) return null;
 
   return (
     <article data-glow className={cn("group flex flex-col rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/[0.12] dark:hover:ring-neutral-50/[0.12]", className)}>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-white dark:bg-black px-6 py-6 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]">
-        <LivePreview slug={slug} />
+      <div className={cn("relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-white dark:bg-black ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]", !children && "px-6 py-6")}>
+        {children ?? <LivePreview slug={slug} />}
       </div>
       <Link href={`/components/${slug}`} className="block px-3 pt-4 pb-2">
         <span className="flex items-center gap-2.5">

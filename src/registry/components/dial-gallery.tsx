@@ -473,7 +473,7 @@ function Bracket({ side, active, accent }: { side: "[" | "]"; active: boolean; a
 
 /* ----------------------------------- demo ---------------------------------- */
 
-const PHOTOS: DialGalleryItem[] = [
+export const PHOTOS: DialGalleryItem[] = [
   { label: "Moonrise", caption: "Open water", src: "https://images.unsplash.com/photo-1792802992164-c43f3b404891?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", alt: "A rocky shore under a pale evening sky with the moon overhead" },
   { label: "Spire", caption: "Manhattan", src: "https://images.unsplash.com/photo-1795337259685-2865d38f0e44?q=80&w=988&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", alt: "A lit skyscraper spire against an orange dusk" },
   { label: "Haze", caption: "Bangkok", src: "https://images.unsplash.com/photo-1795412288110-4669a977d984?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", alt: "High-rises fading into a warm afternoon haze" },

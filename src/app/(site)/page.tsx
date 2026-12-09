@@ -1,50 +1,42 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
-// The inspector hero is parked: swap <CentredHero /> below for <Hero /> and restore this import to bring it back.
-// import { Hero } from "@/components/site/hero";
-import { CentredHero } from "@/components/site/centred-hero";
-import { FeelCards } from "@/components/site/feel-cards";
+import { CardHero } from "@/components/site/card-hero";
 import { BlockThumb } from "@/components/site/block-frame";
-import { HomeDrift } from "@/components/site/home-drift";
-// Parked with the AI section below:
-// import { PruneShowcase } from "@/components/site/prune-showcase";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
 import { PreviewTile } from "@/components/site/preview-tile";
 import { CopyButton } from "@/components/site/kit/copy-button";
 import { InstallTerminal, INSTALL } from "@/components/site/install-terminal";
 import { Chip, Highlight, SectionTitle } from "@/components/site/fx";
-import { btnInk, btnPrimary, btnSecondary } from "@/components/site/styles";
-import { blocks, getItem, registry } from "@/registry/meta";
+import { btnInk, btnSecondary } from "@/components/site/styles";
+import "@/components/site/impact-hero.css";
+import { blocks, getBlock, getItem, registry } from "@/registry/meta";
+import { DialGallery, PHOTOS } from "@/components/ui/dial-gallery";
 import { ExternalLink } from "lucide-react";
 
 const linkArrow = `${btnSecondary} group h-10 rounded-lg px-4 text-sm`;
 
-/** The four pieces on the home page: two wide and two narrow, the last row fading out under the way to the rest. */
+/** Three blocks, in this order. */
+const featuredBlocks = ["feature-illustrations", "bento-focus", "hero-sky"].flatMap((slug) => getBlock(slug) ?? []);
+
+/** Four pieces only, the ones nobody else has: two wide and two narrow, the last row fading out under the way to the rest. */
 const layout: [string, string][] = [
-  ["layer-text", "lg:col-span-2 h-[480px]"],
-  ["prune-reveal-animation", "h-[480px]"],
-  ["compare-slider", "h-[460px]"],
+  ["dial-gallery", "lg:col-span-2 h-[540px]"],
+  ["prune-reveal-animation", "h-[540px]"],
+  ["layer-text", "h-[460px]"],
   ["timeline", "lg:col-span-2 h-[460px]"],
 ];
-
-/** The three blocks shown on the home page, in this order. */
-const featuredBlocks = ["hero-horizon", "feature-illustrations", "bento-focus"].flatMap((slug) => blocks.find((b) => b.slug === slug) ?? []);
 
 export default function Home() {
   return (
     <>
       <main>
-        {/* <Hero /> — the inspector hero, parked for now */}
-        <CentredHero />
-
-        {/* Four principles, each acted out by a small isometric drawing on hover */}
-        <FeelCards />
+        <CardHero />
 
         {/* Components */}
-        <section className="relative">
-          <div className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+        <section className="relative pt-16 sm:pt-24">
+          <div className="relative mx-auto max-w-[1400px] px-6 pb-20 sm:pb-28">
             <SectionTitle
               chip={
                 <Chip label="Components" count={`${registry.length} live`} />
@@ -65,16 +57,17 @@ export default function Home() {
             <div className="relative mt-14">
               <div className="grid gap-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%-20rem),transparent_calc(100%-2rem))] md:grid-cols-2 lg:grid-cols-3">
                 {layout.map(([slug, className]) => (
-                  <PreviewTile key={slug} slug={slug} className={className} />
+                  <PreviewTile key={slug} slug={slug} className={`tile-raised ${className}`}>
+                    {/* The gallery fills its stage edge to edge rather than sitting in it as a second card */}
+                    {slug === "dial-gallery" ? (
+                      <DialGallery items={PHOTOS} defaultValue={1} className="h-full max-w-none rounded-none bg-transparent shadow-none ring-0 dark:bg-transparent dark:shadow-none dark:ring-0" />
+                    ) : undefined}
+                  </PreviewTile>
                 ))}
               </div>
               <div className="absolute inset-x-0 bottom-10 flex justify-center">
-                <Link
-                  href="/components"
-                  className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
-                >
-                  View all {registry.length} components{" "}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                <Link href="/components" className="btn-glass group">
+                  View all {registry.length} components <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>
             </div>
@@ -82,38 +75,21 @@ export default function Home() {
         </section>
 
         {/*
-          AI · Prune Reveal showcase: parked for now. PruneShowcase (prune-showcase.tsx) stays in
-          the project; uncomment this section and its import to bring it back.
+          Principles ("Five rules"): parked for now. The component (features.tsx, principles.css)
+          stays in the project; uncomment this section and the Features import to bring it back.
 
-        <section className="mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
-          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-            <div>
-              <Chip label="AI" count="Prune Reveal Animation" />
-              <h2 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-                Images that arrive <Highlight>by fire</Highlight>
-              </h2>
-              <p className="mt-4 max-w-xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
-                While the model works, the frame pulses with your prompt. When the image is ready the surface is touched at one spot and burns away from
-                there, along a path that is never the same twice, embers and ash rising off its glowing edge.
-              </p>
-              <ul className="mt-8 grid max-w-lg gap-3 text-[15px] text-neutral-700 dark:text-neutral-300 sm:grid-cols-2">
-                {["A pulse while it generates", "A burn that finds its own path", "Embers, ash and heat at the edge", "Regenerate over the old image"].map((f) => (
-                  <li key={f} className="flex items-center gap-2.5">
-                    <span className="size-1.5 shrink-0 rounded-full bg-blue-600 dark:bg-blue-500" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/components/prune-reveal-animation" className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}>
-                  Open Prune Reveal <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-                <Link href="/components#ai" className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}>
-                  More AI components
-                </Link>
-              </div>
-            </div>
-            <PruneShowcase />
+        <section className="relative overflow-hidden">
+          <div className="relative mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
+            <SectionTitle
+              chip={<Chip label="Principles" count="5 rules" />}
+              title={
+                <>
+                  Built to feel <Highlight>like objects</Highlight>
+                </>
+              }
+              body="Five rules every component follows. They are why a dial here turns like a dial, and why the rest of the page stays still while it does."
+            />
+            <Features />
           </div>
         </section>
 
@@ -136,9 +112,9 @@ export default function Home() {
               </Link>
             }
           />
-          {/* Three chosen ones, image always on the right; the list fades out under a way to the rest */}
+          {/* Three of them, image always on the right; the list fades out under a way to the rest */}
           <div className="relative mt-16">
-            <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-15rem),transparent_calc(100%-1rem))] sm:space-y-24">
+            <div className="space-y-20 [mask-image:linear-gradient(to_bottom,#000_calc(100%-26rem),transparent_calc(100%-4rem))] sm:space-y-24">
               {featuredBlocks.map((b) => (
                 <article
                   key={b.slug}
@@ -184,7 +160,7 @@ export default function Home() {
                     href={`/blocks/${b.slug}`}
                     aria-label={`Open ${b.name}`}
                     data-glow
-                    className="group block rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15"
+                    className="tile-raised group block rounded-2xl bg-neutral-100/60 dark:bg-neutral-900/60 p-2 ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06] transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15"
                   >
                     <BlockThumb
                       slug={b.slug}
@@ -194,10 +170,10 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            <div className="absolute inset-x-0 bottom-6 flex justify-center">
+            <div className="absolute inset-x-0 bottom-16 flex justify-center">
               <Link
                 href="/blocks"
-                className={`${btnSecondary} group h-11 rounded-full px-5 text-[15px] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]`}
+                className="btn-glass group"
               >
                 Show all {blocks.length} blocks{" "}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -205,49 +181,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        {/* An endless canvas of images drifting one way: Drift Canvas */}
-        <section aria-labelledby="drift-title" className="py-20 sm:py-28">
-          <div className="mx-auto max-w-[1400px] px-6">
-            <h2 id="drift-title" className="text-3xl leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950 dark:text-neutral-50 sm:text-4xl">
-              A canvas that <Highlight>never ends</Highlight>
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-neutral-600 dark:text-neutral-400">
-              Every component on one canvas, drifting one way forever like a marquee in two directions. Grab it and move it anywhere, or open any card. It is{" "}
-              <Link href="/components/drift-canvas" className="text-neutral-800 dark:text-neutral-200 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:text-neutral-950 dark:hover:text-neutral-50">
-                Drift Canvas
-              </Link>
-              .
-            </p>
-          </div>
-          {/* The canvas keeps to the page's width, fading out at both sides */}
-          <div className="mx-auto max-w-[1400px] px-6">
-            <div className="[mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)]">
-              <HomeDrift />
-            </div>
-          </div>
-        </section>
-
-        {/*
-          Principles ("Five rules"): parked for now. The component (features.tsx, principles.css)
-          stays in the project; uncomment this section and the Features import to bring it back.
-
-        <section className="relative overflow-hidden">
-          <div className="relative mx-auto max-w-[1400px] px-6 py-20 sm:py-28">
-            <SectionTitle
-              chip={<Chip label="Principles" count="5 rules" />}
-              title={
-                <>
-                  Built to feel <Highlight>like objects</Highlight>
-                </>
-              }
-              body="Five rules every component follows. They are why a dial here turns like a dial, and why the rest of the page stays still while it does."
-            />
-            <Features />
-          </div>
-        </section>
-
-        */}
 
         {/* Closing: one lit card, the ask on the left and the install running on the right */}
         <section className="mx-auto max-w-[1400px] px-6 pb-28">
@@ -265,14 +198,14 @@ export default function Home() {
                 <div className="mt-9 flex flex-wrap items-center gap-3">
                   <Link
                     href="/components"
-                    className={`${btnPrimary} group h-11 rounded-lg px-5 text-[15px]`}
+                    className="btn-orb group"
                   >
                     Open the library{" "}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                   <Link
                     href="/setup"
-                    className={`${btnSecondary} h-11 rounded-lg px-5 text-[15px]`}
+                    className="btn-glass"
                   >
                     Read the setup guide
                   </Link>
