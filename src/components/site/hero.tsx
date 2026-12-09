@@ -207,7 +207,6 @@ export function Hero() {
               lead={
                 <Button
                   size="sm"
-                  tone="ghost"
                   hotkey="r"
                   disabled={!dirty}
                   onClick={reset}

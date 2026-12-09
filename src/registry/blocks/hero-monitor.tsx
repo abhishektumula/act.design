@@ -231,7 +231,7 @@ export function HeroMonitor({ className }: { className?: string }) {
             and rings the right rep the moment an account starts to buy.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button tone="signal" size="lg">
+            <Button tone="gloss" size="lg">
               Start scoring free
             </Button>
             <Button size="lg">

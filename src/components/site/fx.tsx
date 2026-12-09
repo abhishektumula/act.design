@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * A phrase drawn as a selected layer in a design tool: a hairline box, a hatched fill
@@ -18,25 +19,21 @@ export function Highlight({ children, className }: { children: ReactNode; classN
   );
 }
 
-/** A two-part label: what it is, then how many. */
+export { Badge };
+
+/** A two-part label: what it is, then how many. A glass capsule with the strip passing through. */
 export function Chip({ label, count, href, className }: { label: ReactNode; count?: ReactNode; href?: string; className?: string }) {
-  const body = (
-    <>
-      <span className="rounded-[5px] bg-neutral-200 dark:bg-neutral-800 px-2 py-0.5 text-neutral-950 dark:text-neutral-50">{label}</span>
-      {count && <span className="pr-2 pl-1.5 text-neutral-600 dark:text-neutral-400">{count}</span>}
-    </>
-  );
-  const cls = cn(
-    "inline-flex items-center rounded-md bg-neutral-100 dark:bg-neutral-900 p-0.5 text-xs font-medium ring-1 ring-neutral-950/[0.06] dark:ring-neutral-50/[0.06]",
-    href && "group transition-colors hover:ring-neutral-950/15 dark:hover:ring-neutral-50/15",
-    className,
+  const badge = (
+    <Badge label={label} className={href ? undefined : className}>
+      {count}
+    </Badge>
   );
   return href ? (
-    <Link href={href} className={cls}>
-      {body}
+    <Link href={href} className={cn("group inline-flex rounded-full", className)}>
+      {badge}
     </Link>
   ) : (
-    <span className={cls}>{body}</span>
+    badge
   );
 }
 

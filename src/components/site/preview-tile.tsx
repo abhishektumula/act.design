@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LivePreview } from "./live-preview";
 import { getItem } from "@/registry/meta";
 import { cn } from "@/lib/utils";
+import { Badge } from "./fx";
 
 /** A live specimen of a registry component: the stage on top, its name and what it does below. */
 export function PreviewTile({ slug, className = "h-[420px]" }: { slug: string; className?: string }) {
@@ -17,9 +18,9 @@ export function PreviewTile({ slug, className = "h-[420px]" }: { slug: string; c
         <span className="flex items-center gap-2.5">
           <span className="text-lg font-semibold tracking-[-0.015em] text-neutral-950 dark:text-neutral-50">{item.name}</span>
           {item.isNew ? (
-            <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/10 px-1.5 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-500 ring-1 ring-blue-600/25 dark:ring-blue-500/25">New</span>
+            <Badge>New</Badge>
           ) : (
-            <span className="rounded-md px-1.5 py-0.5 text-xs text-neutral-600 dark:text-neutral-400 ring-1 ring-neutral-950/10 dark:ring-neutral-50/10">{item.category}</span>
+            <Badge sweep={false} className="font-normal text-neutral-600 dark:text-neutral-400">{item.category}</Badge>
           )}
         </span>
         <span className="mt-1.5 line-clamp-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400 transition-colors group-hover:text-neutral-700 dark:group-hover:text-neutral-300">{item.description}</span>

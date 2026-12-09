@@ -68,7 +68,7 @@ export function LoginForm({ next }: { next: string }) {
             }}
             error={failed ? state?.error : undefined}
           />
-          <Button type="submit" tone="signal" size="lg" disabled={pending} className="mt-2 w-full rounded-lg">
+          <Button type="submit" tone="gloss" size="lg" disabled={pending} className="mt-2 w-full">
             {pending ? (
               <>
                 <LoaderCircle className="animate-spin" /> Opening
