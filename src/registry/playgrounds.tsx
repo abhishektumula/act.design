@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarDays, CreditCard, FilePlus2, Image, Kanban, LayoutDashboard, LayoutGrid, List, Monitor, Moon, Music, Rows3, Settings, Sun, Table2, Trash2, UserPlus, Video, type LucideIcon } from "lucide-react";
+import { ArrowRight, Sparkles, CalendarDays, CreditCard, FilePlus2, Image, Kanban, LayoutDashboard, LayoutGrid, List, Monitor, Moon, Music, Rows3, Settings, Sun, Table2, Trash2, UserPlus, Video, type LucideIcon } from "lucide-react";
 import { Burst } from "@/components/ui/burst";
+import { Badge, type BadgePalette } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CapsuleButton, type CapsulePalette } from "@/components/ui/capsule-button";
+import { Wordmark, wordmarkIcons, type WordmarkIcon } from "@/components/ui/wordmark";
 import { CardStack } from "@/components/ui/card-stack";
 import { CodeInput } from "@/components/ui/code-input";
 import { CommandPalette, type Command } from "@/components/ui/command-palette";
@@ -20,6 +23,7 @@ import { LayerText } from "@/components/ui/layer-text";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Orb, orbPalettes, type OrbPalette, type OrbState, type OrbVariant } from "@/components/ui/orb";
 import { PromptInput } from "@/components/ui/prompt-input";
+import { ThinkingOrb, thinkingOrbStates, type ThinkingOrbState } from "@/components/ui/thinking-orb";
 import { PruneReveal } from "@/components/ui/prune-reveal-animation";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Stepper } from "@/components/ui/stepper";
@@ -66,6 +70,17 @@ const COLORS = [
   { name: "Neutral", value: "var(--color-neutral-500)" },
 ];
 
+/* Deeper shades for filled buttons, so white labels stay readable. */
+const BUTTON_COLORS = [
+  { name: "Signal", value: "var(--color-blue-600)" },
+  { name: "Sky", value: "var(--color-sky-600)" },
+  { name: "Emerald", value: "var(--color-emerald-600)" },
+  { name: "Violet", value: "var(--color-violet-600)" },
+  { name: "Rose", value: "var(--color-rose-600)" },
+  { name: "Orange", value: "var(--color-orange-600)" },
+  { name: "Neutral", value: "var(--color-neutral-700)" },
+];
+
 const STREAKS = [
   { name: "Amber", value: "var(--color-amber-400)" },
   { name: "Red", value: "var(--color-red-500)" },
@@ -81,6 +96,33 @@ const list = (v: Value) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+/* Graph-paper grid: straight lines show plainly where the glass rim bends them. */
+function GlassBackdrop({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative grid h-64 w-full max-w-lg place-items-center overflow-hidden rounded-2xl bg-[#efe7da] [--line:#2a120830] [--major:#2a120866] dark:bg-[#1b1916] dark:[--line:#ffffff1f] dark:[--major:#ffffff4d]">
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(var(--major)_1px,transparent_1px),linear-gradient(90deg,var(--major)_1px,transparent_1px),linear-gradient(var(--line)_1px,transparent_1px),linear-gradient(90deg,var(--line)_1px,transparent_1px)] bg-[size:64px_64px,64px_64px,16px_16px,16px_16px] bg-center" />
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+/* Accents for the wordmark's icon and tile. */
+const WORDMARK_ACCENTS = [
+  { name: "Signal", value: "#3b82f6" },
+  { name: "Teal", value: "#2f8f83" },
+  { name: "Ochre", value: "#d9a521" },
+  { name: "Clay", value: "#c4624a" },
+  { name: "Moss", value: "#6f8f3a" },
+  { name: "Ink", value: "#a3a3a3" },
+];
+
+const FONTS: Record<string, string> = {
+  Inter: "var(--font-sans)",
+  "Instrument Sans": "var(--font-display)",
+  "Instrument Serif": "var(--font-serif)",
+  Mono: "var(--font-mono)",
+};
+
 /* ------------------------------- stateful bits ------------------------------ */
 
 function PaletteDemo({ hotkey, placeholder }: { hotkey: string; placeholder: string }) {
@@ -95,7 +137,7 @@ function PaletteDemo({ hotkey, placeholder }: { hotkey: string; placeholder: str
   ];
   return (
     <>
-      <Button tone="paper" onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)}>
         Open palette <span className="text-neutral-500">⌘{hotkey.toUpperCase()}</span>
       </Button>
       <CommandPalette open={open} onOpenChange={setOpen} commands={commands} hotkey={hotkey} placeholder={placeholder} />
@@ -127,7 +169,7 @@ function PruneDemo({ photo, duration, wait }: { photo: string; duration: number;
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-4">
       <PruneReveal src={src} alt={shot.prompt} prompt={shot.prompt} duration={duration} />
-      <Button tone="paper" size="sm" onClick={run}>
+      <Button size="sm" onClick={run}>
         Generate again
       </Button>
     </div>
@@ -406,26 +448,164 @@ export const playgrounds: Record<string, Playground> = {
     code: (v) =>
       `<CompareSlider\n  defaultValue={${v.defaultValue}}\n  motionBlur={${v.motionBlur}}\n  glitch={${v.glitch}}\n  beforeLabel="${v.beforeLabel}"\n  afterLabel="${v.afterLabel}"\n  before={<Before />}\n  after={<After />}\n/>`,
   },
+  badge: {
+    component: "Badge",
+    controls: [
+      { type: "text", key: "children", label: "Text" },
+      { type: "text", key: "label", label: "Leading label" },
+      { type: "select", key: "size", label: "Size", options: ["sm", "md", "lg", "xl"] },
+      { type: "boolean", key: "sweep", label: "Strip" },
+      { type: "select", key: "colors", label: "Colours", options: ["spectrum", "ember", "sea", "moss"] },
+      { type: "number", key: "duration", label: "Pace", min: 1.5, max: 10, step: 0.1, unit: "s" },
+    ],
+    defaults: { children: "New", label: "", size: "md", sweep: true, colors: "spectrum", duration: 4.2 },
+    render: (v) => (
+      <Badge
+        label={str(v.label) || undefined}
+        size={str(v.size) as "sm" | "md" | "lg" | "xl"}
+        sweep={!!v.sweep}
+        colors={str(v.colors) as BadgePalette}
+        duration={n(v.duration)}
+      >
+        {str(v.children)}
+      </Badge>
+    ),
+    code: (v) => {
+      const attrs = [
+        v.label ? `label="${v.label}"` : "",
+        v.size !== "md" ? `size="${v.size}"` : "",
+        !v.sweep ? "sweep={false}" : "",
+        v.sweep && v.colors !== "spectrum" ? `colors="${v.colors}"` : "",
+        v.sweep && n(v.duration) !== 4.2 ? `duration={${v.duration}}` : "",
+      ].filter(Boolean);
+      return `<Badge${attrs.length ? " " + attrs.join(" ") : ""}>${v.children}</Badge>`;
+    },
+  },
   button: {
     component: "Button",
     controls: [
       { type: "text", key: "children", label: "Label" },
-      { type: "select", key: "tone", label: "Tone", options: ["signal", "ink", "paper", "ghost"] },
+      { type: "select", key: "tone", label: "Tone", options: ["glass", "gloss"] },
       { type: "select", key: "size", label: "Size", options: ["sm", "md", "lg"] },
+      { type: "color", key: "accent", label: "Accent (gloss)", options: BUTTON_COLORS },
+      { type: "boolean", key: "refract", label: "Refraction (glass)" },
       { type: "text", key: "hotkey", label: "Hotkey" },
       { type: "boolean", key: "disabled", label: "Disabled" },
     ],
-    defaults: { children: "Save changes", tone: "signal", size: "md", hotkey: "s", disabled: false },
+    defaults: { children: "Save changes", tone: "glass", size: "lg", accent: "var(--color-blue-600)", refract: true, hotkey: "s", disabled: false },
     render: (v) => (
-      <Button
-        tone={str(v.tone) as "signal" | "ink" | "paper" | "ghost"}
-        size={str(v.size) as "sm" | "md" | "lg"}
-        hotkey={str(v.hotkey) || undefined}
+      <GlassBackdrop>
+        <Button
+          tone={str(v.tone) as "glass" | "gloss"}
+          size={str(v.size) as "sm" | "md" | "lg"}
+          accent={v.tone === "gloss" ? str(v.accent) : undefined}
+          refract={!!v.refract}
+          hotkey={str(v.hotkey) || undefined}
+          disabled={!!v.disabled}
+        >
+          {str(v.children)}
+        </Button>
+      </GlassBackdrop>
+    ),
+    code: (v) => {
+      const attrs = [
+        v.tone !== "glass" ? `tone="${v.tone}"` : "",
+        v.size !== "md" ? `size="${v.size}"` : "",
+        v.tone === "gloss" ? `accent="${v.accent}"` : "",
+        v.tone === "glass" && !v.refract ? "refract={false}" : "",
+        v.hotkey ? `hotkey="${v.hotkey}"` : "",
+        v.disabled ? "disabled" : "",
+      ].filter(Boolean);
+      return `<Button${attrs.length ? " " + attrs.join(" ") : ""}>${v.children}</Button>`;
+    },
+  },
+  "capsule-button": {
+    component: "CapsuleButton",
+    controls: [
+      { type: "text", key: "children", label: "Label" },
+      { type: "select", key: "size", label: "Size", options: ["sm", "md", "lg", "xl"] },
+      { type: "select", key: "colors", label: "Colours", options: ["spectrum", "ember", "sea", "moss"] },
+      { type: "select", key: "iconAt", label: "Icon", options: ["trailing arrow", "leading sparkle", "none"] },
+      { type: "boolean", key: "idle", label: "Pass while resting" },
+      { type: "number", key: "duration", label: "Pace", min: 2, max: 12, step: 0.5, unit: "s" },
+      { type: "boolean", key: "disabled", label: "Disabled" },
+    ],
+    defaults: { children: "Get started", size: "lg", colors: "spectrum", iconAt: "trailing arrow", idle: true, duration: 5, disabled: false },
+    render: (v) => (
+      <CapsuleButton
+        size={str(v.size) as "sm" | "md" | "lg" | "xl"}
+        colors={str(v.colors) as CapsulePalette}
+        idle={!!v.idle}
+        duration={n(v.duration)}
         disabled={!!v.disabled}
+        icon={v.iconAt === "leading sparkle" ? <Sparkles /> : undefined}
+        trailing={v.iconAt === "trailing arrow" ? <ArrowRight /> : undefined}
       >
         {str(v.children)}
-      </Button>
+      </CapsuleButton>
     ),
+    code: (v) => {
+      const attrs = [
+        v.size !== "md" ? `size="${v.size}"` : "",
+        v.colors !== "spectrum" ? `colors="${v.colors}"` : "",
+        v.iconAt === "leading sparkle" ? "icon={<Sparkles />}" : "",
+        v.iconAt === "trailing arrow" ? "trailing={<ArrowRight />}" : "",
+        !v.idle ? "idle={false}" : "",
+        v.idle && n(v.duration) !== 5 ? `duration={${v.duration}}` : "",
+        v.disabled ? "disabled" : "",
+      ].filter(Boolean);
+      return `<CapsuleButton${attrs.length ? " " + attrs.join(" ") : ""}>${v.children}</CapsuleButton>`;
+    },
+  },
+  wordmark: {
+    component: "Wordmark",
+    controls: [
+      { type: "text", key: "text", label: "Text" },
+      { type: "select", key: "icon", label: "Icon", options: [...wordmarkIcons, "none"] },
+      { type: "color", key: "accent", label: "Accent", options: WORDMARK_ACCENTS },
+      { type: "number", key: "size", label: "Font size", min: 16, max: 120, step: 1, unit: "px" },
+      { type: "number", key: "weight", label: "Weight", min: 300, max: 800, step: 100 },
+      { type: "number", key: "tracking", label: "Tracking", min: -0.08, max: 0.1, step: 0.005, unit: "em" },
+      { type: "select", key: "font", label: "Font", options: Object.keys(FONTS) },
+      { type: "number", key: "iconScale", label: "Icon size", min: 0.5, max: 1.6, step: 0.05, unit: "em" },
+      { type: "number", key: "gap", label: "Gap", min: 0, max: 0.8, step: 0.02, unit: "em" },
+      { type: "select", key: "plate", label: "Tile", options: ["solid", "soft", "none"] },
+      { type: "select", key: "animate", label: "Motion", options: ["hover", "loop", "none"] },
+    ],
+    defaults: { text: "interactions", icon: "click", accent: "#3b82f6", size: 64, weight: 600, tracking: -0.03, font: "Inter", iconScale: 0.95, gap: 0.28, plate: "solid", animate: "hover" },
+    render: (v) => (
+      <Wordmark
+        text={str(v.text)}
+        icon={v.icon === "none" ? null : (str(v.icon) as WordmarkIcon)}
+        accent={str(v.accent)}
+        size={n(v.size)}
+        weight={n(v.weight)}
+        tracking={n(v.tracking)}
+        font={FONTS[str(v.font)]}
+        iconScale={n(v.iconScale)}
+        gap={n(v.gap)}
+        plate={str(v.plate) as "none" | "soft" | "solid"}
+        animate={str(v.animate) as "hover" | "loop" | "none"}
+        className="text-neutral-950 dark:text-neutral-50"
+      />
+    ),
+    remount: false,
+    code: (v) => {
+      const attrs = [
+        `text="${v.text}"`,
+        v.icon === "none" ? "icon={null}" : v.icon !== "click" ? `icon="${v.icon}"` : "",
+        v.accent !== "#3b82f6" ? `accent="${v.accent}"` : "",
+        n(v.size) !== 64 ? `size={${v.size}}` : "",
+        n(v.weight) !== 600 ? `weight={${v.weight}}` : "",
+        n(v.tracking) !== -0.03 ? `tracking={${v.tracking}}` : "",
+        v.font !== "Inter" ? `font="${FONTS[str(v.font)]}"` : "",
+        n(v.iconScale) !== 0.95 ? `iconScale={${v.iconScale}}` : "",
+        n(v.gap) !== 0.28 ? `gap={${v.gap}}` : "",
+        v.plate !== "none" ? `plate="${v.plate}"` : "",
+        v.animate !== "hover" ? `animate="${v.animate}"` : "",
+      ].filter(Boolean);
+      return `<Wordmark\n  ${attrs.join("\n  ")}\n/>`;
+    },
   },
   "hold-to-confirm": {
     component: "HoldToConfirm",
@@ -759,6 +939,27 @@ export const playgrounds: Record<string, Playground> = {
     render: (v) => (
       <Orb state={str(v.state) as OrbState} variant={str(v.variant) as OrbVariant} palette={str(v.palette) as OrbPalette} size={n(v.size)} level={n(v.level)} bezel={!!v.bezel} />
     ),
+  },
+  "thinking-orb": {
+    component: "ThinkingOrb",
+    remount: false,
+    controls: [
+      { type: "select", key: "state", label: "State", options: [...thinkingOrbStates] },
+      { type: "select", key: "size", label: "Size", options: ["64", "20"] },
+      { type: "number", key: "speed", label: "Speed", min: 0.25, max: 3, step: 0.25 },
+      { type: "boolean", key: "paused", label: "Paused" },
+    ],
+    defaults: { state: "searching", size: "64", speed: 1, paused: false },
+    render: (v) =>
+      n(v.size) < 36 ? (
+        <p className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <ThinkingOrb state={str(v.state) as ThinkingOrbState} size={20} speed={n(v.speed)} paused={!!v.paused} />
+          Thinking it through…
+        </p>
+      ) : (
+        <ThinkingOrb state={str(v.state) as ThinkingOrbState} size={64} speed={n(v.speed)} paused={!!v.paused} />
+      ),
+    code: (v) => `<ThinkingOrb state="${v.state}" size={${v.size}}${n(v.speed) !== 1 ? ` speed={${v.speed}}` : ""}${v.paused ? " paused" : ""} />`,
   },
   "prompt-input": {
     component: "PromptInput",

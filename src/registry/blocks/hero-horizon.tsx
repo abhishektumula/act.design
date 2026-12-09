@@ -264,7 +264,7 @@ export function HeroHorizon({ className }: { className?: string }) {
             starts. Hover one and read any hour off it.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button tone="signal" size="lg">
+            <Button tone="gloss" size="lg">
               Open your store free
             </Button>
             <Button size="lg">

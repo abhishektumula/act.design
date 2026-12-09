@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CopyButton } from "./kit/copy-button";
+import { Badge } from "./fx";
 
 export function NewTag() {
   return (
-    <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-500 ring-1 ring-blue-600/25 dark:ring-blue-500/25">New</span>
+    <Badge>New</Badge>
   );
 }
 

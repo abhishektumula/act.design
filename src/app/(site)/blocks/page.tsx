@@ -17,7 +17,7 @@ export default function BlocksIndex() {
               Whole sections, <Highlight>assembled</Highlight>
             </>
           }
-          body={`${blocks.length} sections, sorted by where they go on a page: heroes, bentos, features, pricing, footers and whole landing pages. Preview any of them at any width, then paste the whole section.`}
+          body={`${blocks.length} ready-made page sections, grouped by where they go: heroes, feature grids, pricing, testimonials and more. Preview each one at any screen size, then copy the code into your project.`}
         />
 
         <BlockShelves />
