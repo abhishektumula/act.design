@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Footer } from "@/components/site/footer";
 import { CardHero } from "@/components/site/card-hero";
+import { FeelCards } from "@/components/site/feel-cards";
 import { BlockThumb } from "@/components/site/block-frame";
 // Parked with the Principles section below:
 // import { Features } from "@/components/site/features";
@@ -33,6 +34,9 @@ export default function Home() {
     <>
       <main>
         <CardHero />
+
+        {/* Four principles, each acted out by a small isometric drawing on hover */}
+        <FeelCards />
 
         {/* Components */}
         <section className="relative pt-16 sm:pt-24">
