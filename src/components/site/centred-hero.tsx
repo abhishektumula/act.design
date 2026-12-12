@@ -115,7 +115,7 @@ export function CentredHero() {
               {...rise(0.08)}
               className="mt-8 max-w-4xl font-display text-[clamp(2.9rem,7vw,6rem)] leading-[1] font-semibold tracking-[-0.035em] text-balance text-neutral-950 dark:text-neutral-50"
             >
-              Components you can feel
+              Components that <span className="text-blue-600 dark:text-blue-500">feel real.</span>
             </motion.h1>
             <motion.p
               {...rise(0.16)}
